@@ -19,6 +19,7 @@
     "hooks:install": "pnpm run prepare",
     "dev": "vite",
     "build": "pnpm run typecheck && vite build",
+    "build:pages": "pnpm run build && node scripts/prepare-pages-dist.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit",
     "cf-typegen": "wrangler types",
