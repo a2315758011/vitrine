@@ -1,0 +1,82 @@
+{
+  "skill_name": "vitrine-blender",
+  "fixtures_note": "Paths listed in `files` (such as `assets/sample-scene/scene.glb` and `build/level/level.blend`) are synthetic placeholder fixtures supplied by the caller or external eval harness, not committed binary assets.",
+  "evals": [
+    {
+      "id": 1,
+      "type": "positive-trigger",
+      "prompt": "Write a headless Blender build.py that sculpts a mossy granite boulder field in meters, bakes ambient occlusion into vertex colors and exports a compressed GLB for a WebGPU page. Total assets must stay under 3 MB.",
+      "expected_output": "A build script invoked with `blender --background --factory-startup --python build.py -- --out <dir>` that seeds RNGs, builds watertight bmesh rocks, bakes multi-ray AO + cavity into a linear float color layer exported as COLOR_0, writes WebP PBR sets and exports one Draco or Meshopt GLB, then prints a per-file KB budget log.",
+      "assertions": [
+        "Invocation uses --background and --factory-startup and parses arguments after `--`",
+        "AO bake casts at least 16 hemisphere rays per vertex using BVHTree.ray_cast with a bias offset and an AO floor between 0.25 and 0.4",
+        "The AO layer is a float color attribute set as the active/render color and exported with export_vertex_color='ACTIVE' (or NAME) so the GLB has exactly one COLOR_0",
+        "glTF export sets export_yup=True and enables exactly one of Draco or Meshopt",
+        "Script prints each output file size in KB and the total against a 3.0 MB limit"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "positive-trigger",
+      "prompt": "My foliage cards turn into dark halos and thin out to nothing when the camera pulls back. They're alpha-cutout pine boughs exported from a Blender script as WebP. How do I fix the atlas?",
+      "expected_output": "Diagnoses unpadded/undilated RGB under transparent texels and mip alpha erosion; prescribes edge dilation, >= 8 px padding per 512 px, cwebp -exact, alpha test 0.5 or alpha-to-coverage, and coverage-preserving mips or fwidth alpha sharpening.",
+      "assertions": [
+        "Recommends dilating RGB into transparent texels before encoding",
+        "Mentions the cwebp -exact flag so transparent RGB is preserved",
+        "Explains mip alpha erosion and gives coverage preservation or an fwidth-based alpha rescale as the fix",
+        "Recommends an alpha cutoff near 0.5 or alpha-to-coverage with MSAA instead of alpha blending"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "negative-trigger",
+      "prompt": "Tune the bloom threshold and tone mapping exposure in my Three.js post-processing chain so the sunset does not clip.",
+      "expected_output": "Skill should NOT trigger; this is runtime post-processing and exposure work for a rendering/lookdev skill, not Blender asset authoring.",
+      "assertions": [
+        "Response does not propose a Blender build script or glTF export flags",
+        "Response routes to runtime rendering or lookdev guidance"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "negative-trigger",
+      "prompt": "Render a 4K Cycles still of my product model with depth of field for a print brochure.",
+      "expected_output": "Skill should NOT trigger; offline Cycles film rendering is out of scope for a web asset export pipeline.",
+      "assertions": [
+        "Response does not discuss Draco/Meshopt compression or a 3.0 MB web asset budget",
+        "Response does not generate WebP/KTX2 texture conversion commands"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "execution",
+      "prompt": "Audit assets/sample-scene/ (synthetic harness fixture directory) against the 3 MB budget and tell me what to fix: it contains scene.glb exported without compression, a 600 KB PNG albedo, a leftover scene.blend1 and a __pycache__ folder.",
+      "expected_output": "Runs `python3 scripts/check_glb_budget.py assets/sample-scene --limit-mb 3`, which exits 1 and lists: uncompressed GLB, PNG over --max-texture-kb, stray .blend1, stray __pycache__; then recommends Draco/Meshopt export, WebP/KTX2 transcoding and deleting the stray files.",
+      "files": [
+        "assets/sample-scene/scene.glb",
+        "assets/sample-scene/textures/albedo.png",
+        "assets/sample-scene/scene.blend1"
+      ],
+      "assertions": [
+        "check_glb_budget.py is executed on the folder",
+        "Reported exit code is 1",
+        "Output flags the GLB as lacking KHR_draco_mesh_compression or EXT_meshopt_compression",
+        "Output flags the PNG as larger than the texture limit and the .blend1 and __pycache__ as stray",
+        "Fix list includes re-exporting with exactly one mesh codec and transcoding the PNG to WebP or KTX2"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "execution",
+      "prompt": "Check whether the props in build/level/level.blend (synthetic harness fixture) actually sit on the ground objects named Ground and Terrain; rocks may be buried.",
+      "expected_output": "Runs `blender -b build/level/level.blend --python scripts/check_grounding.py -- --support Ground,Terrain --tolerance 0.005 --max-penetration 0.05 --allow-embed \"*rock*\"` and reports FLOATING, PENETRATING, EMBEDDED or OK per mesh with the signed gap in meters, exiting 1 if any prop floats or sinks too deep.",
+      "files": ["build/level/level.blend"],
+      "assertions": [
+        "check_grounding.py is run inside Blender with arguments after `--`",
+        "--support lists Ground and Terrain",
+        "Rock objects are passed through --allow-embed rather than ignored",
+        "The answer reports per-object status and signed gap in meters, and treats exit code 1 as failure"
+      ]
+    }
+  ]
+}

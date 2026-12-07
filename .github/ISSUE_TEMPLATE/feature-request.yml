@@ -1,0 +1,25 @@
+name: Feature request
+description: Propose a new interactive 3D work, shader technique, or gallery improvement for Vitrine.
+body:
+  - type: markdown
+    attributes:
+      value: English and Simplified Chinese are both welcome. Please search existing issues first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to add or improve?
+      description: Describe the visual idea, interaction, or gallery capability.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe how the work or feature should look and behave.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: References or inspirations
+      description: Share relevant screenshots, shader references, or design notes.

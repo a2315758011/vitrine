@@ -1,0 +1,495 @@
+#!/usr/bin/env node
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '..');
+
+function printUsage() {
+  console.log(`
+Usage:
+  pnpm new:scene <scene-id> --engine=three|pixi [--backend=webgpu|webgl2] [--mode=imperative|declarative] [--title="Scene Title"]
+
+Examples:
+  pnpm new:scene three-webgpu-clouds --engine=three                    # Three.js WebGPU + TSL (default)
+  pnpm new:scene three-shader-study  --engine=three --backend=webgl2   # Three.js WebGL2 + GLSL
+  pnpm new:scene three-glass-stage   --engine=three --mode=declarative # R3F v9 + Drei
+  pnpm new:scene pixi-3d-sculpture   --engine=pixi                     # PixiJS v8 + @pixi/3d WebGPU (default)
+  pnpm new:scene pixi-2d-canvas      --engine=pixi --mode=declarative  # @pixi/react v8
+`);
+}
+
+const args = process.argv.slice(2);
+if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
+  printUsage();
+  process.exit(0);
+}
+
+const id = args.find((arg) => !arg.startsWith('--'));
+const flags = Object.fromEntries(
+  args
+    .filter((arg) => arg.startsWith('--'))
+    .map((arg) => {
+      const [key, ...rest] = arg.slice(2).split('=');
+      return [key, rest.join('=') || 'true'];
+    }),
+);
+
+if (!id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+  console.error('Error: <scene-id> must be kebab-case (e.g. "three-webgpu-boids").');
+  printUsage();
+  process.exit(1);
+}
+
+const engine = flags.engine === 'pixi' ? 'pixi' : flags.engine === 'three' ? 'three' : null;
+if (!engine) {
+  console.error('Error: Please specify --engine=three or --engine=pixi.');
+  printUsage();
+  process.exit(1);
+}
+
+const mode = flags.mode === 'declarative' ? 'declarative' : 'imperative';
+const backend =
+  flags.backend === 'webgl2'
+    ? 'webgl2'
+    : mode === 'declarative' && engine === 'three'
+      ? 'webgl2'
+      : 'webgpu';
+
+const today = new Date().toISOString().slice(0, 10);
+const title =
+  flags.title ||
+  id
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+const sceneDir = resolve(rootDir, 'src/scenes', id);
+if (existsSync(sceneDir)) {
+  console.error(`Error: Scene directory already exists: src/scenes/${id}`);
+  process.exit(1);
+}
+
+mkdirSync(sceneDir, { recursive: true });
+
+const metaContent = `import type { SceneMeta } from '@app/scene-types';
+
+export const meta: SceneMeta = {
+  id: '${id}',
+  title: '${title}',
+  subtitle: 'New ${engine === 'three' ? 'Three.js' : 'PixiJS 3D'} ${backend.toUpperCase()} experiment.',
+  backdropColor: '#0e141e',
+  engine: '${engine}',
+  integration: '${mode}',
+  backend: '${backend}',
+  status: 'experimental',
+  tags: ['${engine === 'three' ? 'Three.js' : '@pixi/3d'}', '${backend.toUpperCase()}', '${mode === 'imperative' ? 'Imperative' : 'Declarative'}'],
+  createdAt: '${today}',
+  controlsHint: 'Drag to orbit · Space pause · R reset · C inspector · H hide HUD',
+};
+`;
+
+writeFileSync(resolve(sceneDir, 'meta.ts'), metaContent, 'utf8');
+
+if (engine === 'three' && mode === 'imperative' && backend === 'webgpu') {
+  const sceneContent = `import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three/webgpu';
+import type { ParamRecord } from '@engine/core/inspector';
+import {
+  createAtmosphericBackdropNode,
+  createProceduralSkyPMREM,
+} from '@engine/three/atmosphere';
+import type { ThreeWebGPUContext, ThreeWebGPUController } from '@engine/three/ThreeWebGPUViewport';
+
+export interface SceneParams extends ParamRecord {
+  spinSpeed: number;
+  roughness: number;
+  accentColor: string;
+}
+
+export const DEFAULT_PARAMS: SceneParams = {
+  spinSpeed: 0.65,
+  roughness: 0.2,
+  accentColor: '#5ca4ff',
+};
+
+export function createScene(
+  ctx: ThreeWebGPUContext,
+  params: SceneParams,
+): ThreeWebGPUController {
+  const { scene, camera, canvas, renderer, disposables } = ctx;
+
+  scene.backgroundNode = createAtmosphericBackdropNode('#16202e', '#0a0f18');
+  scene.environment = createProceduralSkyPMREM(renderer, disposables, { preset: 'studio' });
+  scene.environmentIntensity = 0.85;
+  camera.position.set(0, 2.0, 5.6);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  disposables.track(controls);
+
+  const keyLight = new THREE.DirectionalLight(0xdcebff, 2.8);
+  keyLight.position.set(4, 6, 4);
+  scene.add(keyLight, new THREE.AmbientLight(0x8fa8cc, 0.4));
+
+  const material = new THREE.MeshStandardNodeMaterial({
+    color: params.accentColor,
+    metalness: 0.65,
+    roughness: params.roughness,
+  });
+
+  const mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(1.1, 0.32, 180, 32), material);
+  scene.add(mesh);
+
+  return {
+    reset() {
+      camera.position.set(0, 2.0, 5.6);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    },
+    update(dt) {
+      mesh.rotation.y += dt * params.spinSpeed;
+      material.roughness = params.roughness;
+      material.color.set(params.accentColor);
+      controls.update();
+    },
+  };
+}
+`;
+
+  const indexContent = `import { useCallback } from 'react';
+import { useSceneInspector } from '@engine/core/inspector';
+import { type ThreeWebGPUContext, ThreeWebGPUViewport } from '@engine/three/ThreeWebGPUViewport';
+import { createScene, DEFAULT_PARAMS, type SceneParams } from './scene';
+
+export default function ScenePage() {
+  const params = useSceneInspector<SceneParams>({
+    title: '${title}',
+    defaults: DEFAULT_PARAMS,
+    sections: [
+      {
+        id: 'surface',
+        title: 'Material & Motion',
+        controls: [
+          { type: 'slider', key: 'spinSpeed', label: 'Spin speed', min: 0, max: 3, step: 0.05, unit: '×' },
+          { type: 'slider', key: 'roughness', label: 'Roughness', min: 0.04, max: 1, step: 0.01 },
+          { type: 'color', key: 'accentColor', label: 'Surface tint', swatches: ['#5ca4ff', '#6ee7b7', '#f28c63'] },
+        ],
+      },
+    ],
+  });
+
+  const setup = useCallback((ctx: ThreeWebGPUContext) => createScene(ctx, params), [params]);
+
+  return <ThreeWebGPUViewport setup={setup} />;
+}
+`;
+
+  writeFileSync(resolve(sceneDir, 'scene.ts'), sceneContent, 'utf8');
+  writeFileSync(resolve(sceneDir, 'index.tsx'), indexContent, 'utf8');
+} else if (engine === 'three' && mode === 'imperative') {
+  const sceneContent = `import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type { ParamRecord } from '@engine/core/inspector';
+import type { ThreeSceneContext, ThreeSceneController } from '@engine/three/ThreeViewport';
+
+export interface SceneParams extends ParamRecord {
+  rotationSpeed: number;
+}
+
+export const DEFAULT_PARAMS: SceneParams = {
+  rotationSpeed: 0.6,
+};
+
+export function createScene(ctx: ThreeSceneContext, params: SceneParams): ThreeSceneController {
+  const { scene, camera, canvas, disposables } = ctx;
+
+  scene.background = new THREE.Color('#0a0b0e');
+  camera.position.set(0, 2.2, 5.5);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  disposables.track(controls);
+
+  const keyLight = new THREE.DirectionalLight(0xd8e8ff, 2.2);
+  keyLight.position.set(4, 6, 4);
+  scene.add(keyLight, new THREE.AmbientLight(0xffffff, 0.35));
+
+  const mesh = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.1, 0.32, 180, 32),
+    new THREE.MeshStandardMaterial({ color: '#5ca4ff', metalness: 0.55, roughness: 0.2 }),
+  );
+  scene.add(mesh);
+
+  return {
+    reset() {
+      camera.position.set(0, 2.2, 5.5);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    },
+    update(dt) {
+      mesh.rotation.y += dt * params.rotationSpeed;
+      controls.update();
+    },
+  };
+}
+`;
+
+  const indexContent = `import { useCallback } from 'react';
+import { useSceneInspector } from '@engine/core/inspector';
+import { type ThreeSceneContext, ThreeViewport } from '@engine/three/ThreeViewport';
+import { createScene, DEFAULT_PARAMS, type SceneParams } from './scene';
+
+export default function ScenePage() {
+  const params = useSceneInspector<SceneParams>({
+    title: '${title}',
+    defaults: DEFAULT_PARAMS,
+    sections: [
+      {
+        id: 'motion',
+        title: 'Kinematics',
+        controls: [
+          { type: 'slider', key: 'rotationSpeed', label: 'Spin speed', min: 0, max: 3, step: 0.05, unit: '×' },
+        ],
+      },
+    ],
+  });
+
+  const setup = useCallback((ctx: ThreeSceneContext) => createScene(ctx, params), [params]);
+
+  return <ThreeViewport setup={setup} />;
+}
+`;
+
+  writeFileSync(resolve(sceneDir, 'scene.ts'), sceneContent, 'utf8');
+  writeFileSync(resolve(sceneDir, 'index.tsx'), indexContent, 'utf8');
+} else if (engine === 'three' && mode === 'declarative') {
+  const indexContent = `import { OrbitControls } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
+import type * as THREE from 'three';
+import { type ParamRecord, useSceneInspector } from '@engine/core/inspector';
+import { useSceneRuntime } from '@engine/core/scene-context';
+import { R3FViewport } from '@engine/three/R3FViewport';
+
+interface SceneParams extends ParamRecord {
+  rotationSpeed: number;
+}
+
+function Subject({ params }: { params: SceneParams }) {
+  const { viewportControls } = useSceneRuntime();
+  const meshRef = useRef<THREE.Mesh | null>(null);
+
+  useFrame((_, delta) => {
+    const vp = viewportControls.state;
+    const dt = vp.paused ? 0 : Math.min(delta, 0.1) * vp.timeScale;
+    if (meshRef.current) {
+      meshRef.current.rotation.y += dt * params.rotationSpeed;
+    }
+  });
+
+  return (
+    <>
+      <color attach="background" args={['#0a0b0e']} />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[4, 6, 4]} intensity={2} />
+      <mesh ref={meshRef}>
+        <torusKnotGeometry args={[1.1, 0.32, 180, 32]} />
+        <meshStandardMaterial color="#5ca4ff" metalness={0.55} roughness={0.2} />
+      </mesh>
+      <OrbitControls enableDamping />
+    </>
+  );
+}
+
+export default function ScenePage() {
+  const params = useSceneInspector<SceneParams>({
+    title: '${title}',
+    defaults: { rotationSpeed: 0.6 },
+    sections: [
+      {
+        id: 'motion',
+        title: 'Kinematics',
+        controls: [
+          { type: 'slider', key: 'rotationSpeed', label: 'Spin speed', min: 0, max: 3, step: 0.05, unit: '×' },
+        ],
+      },
+    ],
+  });
+
+  return (
+    <R3FViewport camera={{ position: [0, 2, 5.5], fov: 45 }}>
+      <Subject params={params} />
+    </R3FViewport>
+  );
+}
+`;
+
+  writeFileSync(resolve(sceneDir, 'index.tsx'), indexContent, 'utf8');
+} else if (engine === 'pixi' && mode === 'imperative') {
+  const sceneContent = `import {
+  AmbientLight,
+  DirectionalLight,
+  Material3D,
+  Mesh3D,
+  TorusKnotGeometry,
+  View3D,
+} from '@pixi/3d';
+import { BloomEffect, OrbitCamera } from '@pixi/3d/extras';
+import type { ParamRecord } from '@engine/core/inspector';
+import type { PixiSceneContext, PixiSceneController } from '@engine/pixi/PixiViewport';
+
+export interface SceneParams extends ParamRecord {
+  spinSpeed: number;
+  roughness: number;
+  bloomIntensity: number;
+}
+
+export const DEFAULT_PARAMS: SceneParams = {
+  spinSpeed: 0.6,
+  roughness: 0.18,
+  bloomIntensity: 0.85,
+};
+
+export function createScene(ctx: PixiSceneContext, params: SceneParams): PixiSceneController {
+  const { app } = ctx;
+
+  const bloom = new BloomEffect({ intensity: params.bloomIntensity, threshold: 0.8 });
+  const view = new View3D({
+    width: Math.max(app.screen.width, 1),
+    height: Math.max(app.screen.height, 1),
+    toneMapping: 'aces',
+    environment: { skyColor: 0x8cc2ff, groundColor: 0x15131c },
+    passes: [bloom],
+  });
+  view.camera.position.set(0, 1.4, 5.2);
+  view.camera.lookAt({ x: 0, y: 0, z: 0 });
+
+  const orbit = new OrbitCamera({ view, autoUpdate: false });
+  app.stage.addChild(view);
+
+  const sun = new DirectionalLight({ color: 0xf0f6ff, intensity: 3 });
+  sun.position.set(4, 6, 4);
+  sun.lookAt({ x: 0, y: 0, z: 0 });
+  view.root.addChild(new AmbientLight({ intensity: 0.3 }), sun);
+
+  const material = new Material3D({ baseColor: 0xf28c63, metallic: 0.85, roughness: params.roughness });
+  const mesh = new Mesh3D({
+    geometry: new TorusKnotGeometry({ radius: 1.0, tube: 0.3, tubularSegments: 160, radialSegments: 28 }),
+    material,
+  });
+  view.root.addChild(mesh);
+
+  return {
+    resize(nextW, nextH) {
+      view.setSize(Math.max(nextW, 1), Math.max(nextH, 1));
+    },
+    reset() {
+      view.camera.position.set(0, 1.4, 5.2);
+      view.camera.lookAt({ x: 0, y: 0, z: 0 });
+    },
+    update(dt) {
+      orbit.update();
+      mesh.rotation.y += dt * params.spinSpeed;
+      material.roughness = params.roughness;
+      bloom.intensity = params.bloomIntensity;
+    },
+    dispose() {
+      orbit.destroy();
+      app.stage.removeChild(view);
+      view.destroy({ children: true });
+    },
+  };
+}
+`;
+
+  const indexContent = `import { useCallback } from 'react';
+import { useSceneInspector } from '@engine/core/inspector';
+import { type PixiSceneContext, PixiViewport } from '@engine/pixi/PixiViewport';
+import { createScene, DEFAULT_PARAMS, type SceneParams } from './scene';
+
+export default function ScenePage() {
+  const params = useSceneInspector<SceneParams>({
+    title: '${title}',
+    defaults: DEFAULT_PARAMS,
+    sections: [
+      {
+        id: 'surface',
+        title: 'PBR & Bloom',
+        controls: [
+          { type: 'slider', key: 'spinSpeed', label: 'Spin speed', min: 0, max: 3, step: 0.05, unit: '×' },
+          { type: 'slider', key: 'roughness', label: 'Roughness', min: 0.05, max: 0.9, step: 0.01 },
+          { type: 'slider', key: 'bloomIntensity', label: 'Bloom', min: 0, max: 2.2, step: 0.05 },
+        ],
+      },
+    ],
+  });
+
+  const setup = useCallback((ctx: PixiSceneContext) => createScene(ctx, params), [params]);
+
+  return <PixiViewport setup={setup} preference="webgpu" />;
+}
+`;
+
+  writeFileSync(resolve(sceneDir, 'scene.ts'), sceneContent, 'utf8');
+  writeFileSync(resolve(sceneDir, 'index.tsx'), indexContent, 'utf8');
+} else {
+  const indexContent = `import { extend, useTick } from '@pixi/react';
+import { Graphics } from 'pixi.js';
+import { useCallback, useRef } from 'react';
+import { type ParamRecord, useSceneInspector } from '@engine/core/inspector';
+import { PixiReactViewport } from '@engine/pixi/PixiReactViewport';
+
+extend({ Graphics });
+
+interface SceneParams extends ParamRecord {
+  speed: number;
+}
+
+function KineticRing({ params }: { params: SceneParams }) {
+  const ringRef = useRef<Graphics | null>(null);
+
+  const draw = useCallback((g: Graphics) => {
+    g.clear();
+    g.rect(-60, -60, 120, 120).stroke({ width: 2, color: 0xf28c63 });
+  }, []);
+
+  useTick((ticker) => {
+    if (ringRef.current) {
+      ringRef.current.rotation += (ticker.deltaMS / 1000) * params.speed;
+      ringRef.current.x = window.innerWidth * 0.5;
+      ringRef.current.y = window.innerHeight * 0.5;
+    }
+  });
+
+  return <pixiGraphics ref={ringRef} draw={draw} />;
+}
+
+export default function ScenePage() {
+  const params = useSceneInspector<SceneParams>({
+    title: '${title}',
+    defaults: { speed: 0.9 },
+    sections: [
+      {
+        id: 'motion',
+        title: 'Motion',
+        controls: [{ type: 'slider', key: 'speed', label: 'Rotation speed', min: 0, max: 4, step: 0.05 }],
+      },
+    ],
+  });
+
+  return (
+    <PixiReactViewport>
+      <KineticRing params={params} />
+    </PixiReactViewport>
+  );
+}
+`;
+
+  writeFileSync(resolve(sceneDir, 'index.tsx'), indexContent, 'utf8');
+}
+
+console.log(`Created scene: src/scenes/${id}/`);
+console.log(`Route:         /scenes/${id}`);
+console.log(`Engine:        ${engine} (${mode}, ${backend})`);

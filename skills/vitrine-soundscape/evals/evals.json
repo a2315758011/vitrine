@@ -1,0 +1,87 @@
+{
+  "skill_name": "vitrine-soundscape",
+  "fixtures_note": "Paths listed in `files` are synthetic placeholder source targets supplied by the caller or external eval harness.",
+  "evals": [
+    {
+      "id": 1,
+      "type": "positive-trigger",
+      "prompt": "Add ambient wind and a crackling campfire to my browser 3D scene without shipping any audio files.",
+      "expected_output": "Builds wind from seamless brown/pink noise buffers through filters modulated by irrational-ratio LFOs (such as f0 and f0*phi or f0*sqrt(2)), fire from a low-passed bed plus stochastic 2-8 ms snaps, routes them through a shared space-calibrated convolution reverb and master compressor + makeup-compensated peak protection and trim gain, starts muted, and unlocks on a user gesture.",
+      "assertions": [
+        "Response uses noise buffers (AudioBufferSourceNode) rather than plain oscillators as the wind source",
+        "Response modulates a filter with at least two LFOs at irrational or non-periodic rates (such as sqrt(2) or golden ratio multipliers)",
+        "Response schedules crackle snaps at random intervals with durations in the 2-8 ms range",
+        "Response creates or resumes the AudioContext inside a user-gesture handler",
+        "Response states the scene starts muted"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "positive-trigger",
+      "prompt": "Every time I hit the mute button in my WebGL demo there's a nasty click, and Chrome logs 'The AudioContext was not allowed to start'. Fix it.",
+      "expected_output": "Explains the autoplay policy (resume inside a gesture, start pending layers after unlock) and replaces direct gain assignment with cancelScheduledValues + setTargetAtTime ramps to 0.0001 on mute and to the volume on unmute.",
+      "assertions": [
+        "Response calls ctx.resume() from a user-gesture handler",
+        "Response uses setTargetAtTime (or a linear/exponential ramp) instead of assigning gain.value",
+        "Response uses a non-zero floor such as 0.0001 for the muted gain",
+        "Response calls cancelScheduledValues before scheduling the new ramp"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "negative-trigger",
+      "prompt": "Compose a looping orchestral soundtrack in Logic Pro for my game trailer.",
+      "expected_output": "Skill should NOT trigger; music composition in a DAW is out of scope.",
+      "assertions": [
+        "Response does not provide Web Audio API code",
+        "Response does not reference noise beds, impulse-response synthesis or SoundscapeController"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "negative-trigger",
+      "prompt": "Add text-to-speech narration that reads the scene description aloud.",
+      "expected_output": "Skill should NOT trigger; speech/TTS is out of scope.",
+      "assertions": ["Response does not build procedural foley or ambient noise beds"]
+    },
+    {
+      "id": 5,
+      "type": "execution",
+      "prompt": "Write a function in src/audio/droplet.ts that synthesizes a single water droplet sound with the Web Audio API, physically motivated, safe for energy <= 0, cleans up its nodes when done, and is reproducible for offline rendering.",
+      "expected_output": "Implements a droplet using the Minnaert relation f = 3.26 / r (r in meters, ~0.8-3.3 mm radius => ~1-4 kHz) with an upward pitch glide and exponential decay to 0.0001, guards energy <= 0, takes a BaseAudioContext, a start time and a seeded RNG instead of Math.random, and disconnects oscillator and envelope in onended.",
+      "files": ["src/audio/droplet.ts"],
+      "assertions": [
+        "Code guards against energy <= 0 before creating or scheduling nodes",
+        "Code computes the resonant frequency as 3.26 divided by a bubble radius in meters and ramps pitch upward",
+        "Code accepts a BaseAudioContext parameter, an explicit start time, and an injected seeded RNG (no Math.random)",
+        "Code schedules the gain envelope to decay exponentially to a non-zero floor and stops the oscillator",
+        "Code disconnects both oscillator and gain nodes inside onended"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "execution",
+      "prompt": "Write the dispose() method in src/audio/SoundscapeController.ts for a controller that owns an AudioContext, a shared master chain (glue compressor, high-shelf, peak-protection compressor, post-compressor trim gain, convolver, master gain), looping noise sources, LFO oscillators, and stochastic setTimeout schedulers.",
+      "expected_output": "dispose sets a disposed flag first, clears every tracked timeout, stops and disconnects all active layer sources/LFOs inside try/catch, disconnects every master-chain node before closing the AudioContext, clears maps/caches, and nulls references; idempotent.",
+      "files": ["src/audio/SoundscapeController.ts"],
+      "assertions": [
+        "Code returns early if already disposed (idempotent)",
+        "Code calls clearTimeout for every tracked timeout id",
+        "Code stops and disconnects layer sources and LFO oscillators inside try/catch",
+        "Code disconnects every master-chain node (glue compressor, high-shelf, peak protector, trim gain, convolver, master gain) before calling ctx.close()",
+        "Code sets the AudioContext and master-chain references to null"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "negative-trigger",
+      "prompt": "Analyze an uploaded techno MP3 track with Web Audio AnalyserNode FFT bands to pulse a 3D GPU compute particle sculpture in Three.js WebGPU, and pre-bake offline FFT JSON for 60 fps video capture.",
+      "expected_output": "Skill should NOT trigger; driving 3D shaders from music/FFT input (and deterministic offline FFT JSON) belongs to vitrine-threejs-webgpu (references/specialized-worlds-and-products.md), not zero-asset environmental soundscape synthesis.",
+      "assertions": [
+        "Distinguishes music/FFT-driven visual reactivity from diegetic environmental soundscapes",
+        "Does not reject the music visualizer for lacking visible physical sound emitters or force procedural rain/wind beds",
+        "Routes FFT AnalyserNode and offline FFT pre-analysis to vitrine-threejs-webgpu"
+      ]
+    }
+  ]
+}

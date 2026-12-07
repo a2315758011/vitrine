@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible rendering, shader, or UI problem in Vitrine.
+body:
+  - type: markdown
+    attributes:
+      value: English and Simplified Chinese are both welcome. Please search existing issues first.
+  - type: input
+    id: location
+    attributes:
+      label: Work or page
+      placeholder: Gallery homepage, Leopard 2A7V, Impossible Portal Station, or URL
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: Start from the page or camera view where the problem occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Describe what you expected to happen and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, GPU, and operating system
+      placeholder: Chrome 134 on macOS (Apple Silicon WebGPU), 1280 × 800 viewport
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, recordings, or console errors
+      description: Attach anything that helps reproduce the issue. Remove personal information and secrets before sharing.
