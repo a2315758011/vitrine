@@ -11,13 +11,6 @@
 
 Real-time worlds, rendered live. **Vitrine** is an interactive WebGPU gallery of self-contained 3D scenes, procedural TSL shaders, planar reflections, and GPU particle compute running directly in the browser.
 
-<table>
-  <tr>
-    <td width="76.6%"><img src="docs/images/vitrine-overview.png" alt="Vitrine desktop WebGPU gallery" /></td>
-    <td width="23.4%"><img src="docs/images/vitrine-mobile.png" alt="Vitrine mobile WebGPU gallery" /></td>
-  </tr>
-</table>
-
 ## Featured works
 
 | Preview                                                                                                                                                                                   | Work                                                                                            | Summary                                                                       |

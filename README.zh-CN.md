@@ -11,13 +11,6 @@
 
 实时 3D 世界，在浏览器中鲜活呈现。**Vitrine** 是一个交互式 WebGPU 作品集画廊，收录基于 Three.js WebGPU + TSL 构建的实时 3D 场景、程序化材质着色器、镜面反射与 GPU 粒子计算作品。
 
-<table>
-  <tr>
-    <td width="76.6%"><img src="docs/images/vitrine-overview.png" alt="Vitrine 桌面端 WebGPU 作品集画廊" /></td>
-    <td width="23.4%"><img src="docs/images/vitrine-mobile.png" alt="Vitrine 移动端 WebGPU 作品集画廊" /></td>
-  </tr>
-</table>
-
 ## 收录作品
 
 | 预览                                                                                                                                                                     | 作品                                                                                                                  | 一句话介绍                                                       |
