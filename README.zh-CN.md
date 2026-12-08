@@ -6,7 +6,7 @@
 
 **实时 3D 世界，在浏览器中鲜活呈现。**
 
-🌐 [在线画廊](https://felixpy.com/vitrine) · 🧩 [开源 Skills](https://felixpy.com/vitrine/skills)
+✨ [在线画廊](https://felixpy.com/vitrine) · 🪄 [开源 Skills](https://felixpy.com/vitrine/skills)
 
 [![CI](https://github.com/felixpy/vitrine/actions/workflows/ci.yml/badge.svg?event=push)](https://github.com/felixpy/vitrine/actions/workflows/ci.yml)
 [![Agent Skills](docs/badges/skills.svg)](https://felixpy.com/vitrine/skills)
@@ -14,7 +14,7 @@
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 [![X @gofelixpy](docs/badges/x.svg)](https://x.com/gofelixpy)
 
-🌍 [English](README.md) · **简体中文**
+🇺🇸 [English](README.md) · 🇨🇳 **简体中文**
 
 </div>
 
