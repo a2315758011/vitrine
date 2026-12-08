@@ -1,8 +1,13 @@
 # Vitrine
 
-[English](README.md) · **简体中文** · [在线体验](https://felixpy.com/vitrine) · [开源 Skills](https://felixpy.com/vitrine/skills) · [@gofelixpy](https://x.com/gofelixpy) · [MIT](LICENSE)
+[English](README.md) · **简体中文**
 
+[![在线体验](docs/badges/live.svg)](https://felixpy.com/vitrine)
 [![CI](https://github.com/felixpy/vitrine/actions/workflows/ci.yml/badge.svg?event=push)](https://github.com/felixpy/vitrine/actions/workflows/ci.yml)
+[![Agent Skills](docs/badges/skills.svg)](https://felixpy.com/vitrine/skills)
+[![Three.js WebGPU + TSL](docs/badges/threejs.svg)](https://threejs.org/)
+[![License: MIT](docs/badges/license.svg)](LICENSE)
+[![X @gofelixpy](docs/badges/x.svg)](https://x.com/gofelixpy)
 
 实时 3D 世界，在浏览器中鲜活呈现。**Vitrine** 是一个交互式 WebGPU 作品集画廊，收录基于 Three.js WebGPU + TSL 构建的实时 3D 场景、程序化材质着色器、镜面反射与 GPU 粒子计算作品。
 
