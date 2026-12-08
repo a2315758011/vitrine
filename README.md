@@ -6,7 +6,7 @@
 
 **Real-time worlds, rendered live.**
 
-[felixpy.com/vitrine](https://felixpy.com/vitrine)
+🌐 [Live Gallery](https://felixpy.com/vitrine) · 🧩 [Agent Skills](https://felixpy.com/vitrine/skills)
 
 [![CI](https://github.com/felixpy/vitrine/actions/workflows/ci.yml/badge.svg?event=push)](https://github.com/felixpy/vitrine/actions/workflows/ci.yml)
 [![Agent Skills](docs/badges/skills.svg)](https://felixpy.com/vitrine/skills)
@@ -14,7 +14,7 @@
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 [![X @gofelixpy](docs/badges/x.svg)](https://x.com/gofelixpy)
 
-**English** · [简体中文](README.zh-CN.md)
+🌍 **English** · [简体中文](README.zh-CN.md)
 
 </div>
 
