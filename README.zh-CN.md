@@ -1,6 +1,12 @@
+<div align="center">
+
+<img src="docs/badges/mark.svg" alt="Vitrine" width="52" height="52" />
+
 # Vitrine
 
-[English](README.md) · **简体中文**
+**实时 3D 世界，在浏览器中鲜活呈现。**
+
+[打开画廊](https://felixpy.com/vitrine) · [开源 Skills](https://felixpy.com/vitrine/skills) · [English](README.md) · [参与贡献](CONTRIBUTING.md)
 
 [![在线体验](docs/badges/live.svg)](https://felixpy.com/vitrine)
 [![CI](https://github.com/felixpy/vitrine/actions/workflows/ci.yml/badge.svg?event=push)](https://github.com/felixpy/vitrine/actions/workflows/ci.yml)
@@ -9,7 +15,9 @@
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 [![X @gofelixpy](docs/badges/x.svg)](https://x.com/gofelixpy)
 
-实时 3D 世界，在浏览器中鲜活呈现。**Vitrine** 是一个交互式 WebGPU 作品集画廊，收录基于 Three.js WebGPU + TSL 构建的实时 3D 场景、程序化材质着色器、镜面反射与 GPU 粒子计算作品。
+</div>
+
+**Vitrine** 是一个交互式 WebGPU 作品集画廊，收录基于 Three.js WebGPU + TSL 构建的实时 3D 场景、程序化材质着色器、镜面反射与 GPU 粒子计算作品。
 
 ## 收录作品
 

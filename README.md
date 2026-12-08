@@ -1,6 +1,12 @@
+<div align="center">
+
+<img src="docs/badges/mark.svg" alt="Vitrine" width="52" height="52" />
+
 # Vitrine
 
-**English** · [简体中文](README.zh-CN.md)
+**Real-time worlds, rendered live.**
+
+[Open the gallery](https://felixpy.com/vitrine) · [Agent Skills](https://felixpy.com/vitrine/skills) · [简体中文](README.zh-CN.md) · [Contribute](CONTRIBUTING.md)
 
 [![Live](docs/badges/live.svg)](https://felixpy.com/vitrine)
 [![CI](https://github.com/felixpy/vitrine/actions/workflows/ci.yml/badge.svg?event=push)](https://github.com/felixpy/vitrine/actions/workflows/ci.yml)
@@ -9,7 +15,9 @@
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 [![X @gofelixpy](docs/badges/x.svg)](https://x.com/gofelixpy)
 
-Real-time worlds, rendered live. **Vitrine** is an interactive WebGPU gallery of self-contained 3D scenes, procedural TSL shaders, planar reflections, and GPU particle compute running directly in the browser.
+</div>
+
+**Vitrine** is an interactive WebGPU gallery of self-contained 3D scenes, procedural TSL shaders, planar reflections, and GPU particle compute running directly in the browser.
 
 ## Featured works
 
