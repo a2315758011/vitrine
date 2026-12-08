@@ -6,14 +6,15 @@
 
 **实时 3D 世界，在浏览器中鲜活呈现。**
 
-[打开画廊](https://felixpy.com/vitrine) · [开源 Skills](https://felixpy.com/vitrine/skills) · [English](README.md) · [参与贡献](CONTRIBUTING.md)
+[felixpy.com/vitrine](https://felixpy.com/vitrine)
 
-[![在线体验](docs/badges/live.svg)](https://felixpy.com/vitrine)
 [![CI](https://github.com/felixpy/vitrine/actions/workflows/ci.yml/badge.svg?event=push)](https://github.com/felixpy/vitrine/actions/workflows/ci.yml)
 [![Agent Skills](docs/badges/skills.svg)](https://felixpy.com/vitrine/skills)
 [![Three.js WebGPU + TSL](docs/badges/threejs.svg)](https://threejs.org/)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 [![X @gofelixpy](docs/badges/x.svg)](https://x.com/gofelixpy)
+
+[English](README.md) · **简体中文**
 
 </div>
 
