@@ -11,15 +11,20 @@
 
 Real-time worlds, rendered live. **Vitrine** is an interactive WebGPU gallery of self-contained 3D scenes, procedural TSL shaders, planar reflections, and GPU particle compute running directly in the browser.
 
-![Vitrine interactive WebGPU gallery showing Leopard 2A7V, Impossible Portal Station, and Solitary Angler on Snowy River](docs/images/vitrine-overview.png)
+<table>
+  <tr>
+    <td width="76.6%"><img src="docs/images/vitrine-overview.png" alt="Vitrine desktop WebGPU gallery" /></td>
+    <td width="23.4%"><img src="docs/images/vitrine-mobile.png" alt="Vitrine mobile WebGPU gallery" /></td>
+  </tr>
+</table>
 
 ## Featured works
 
-| Work                                                                                            | Summary                                                                       |
-| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [**Leopard 2A7V — Urban Combat**](https://felixpy.com/vitrine/scenes/three-leopard-battlefield) | A nocturnal intersection alive with ricochets, 120mm recoil, and sodium glow. |
-| [**Impossible Portal Station**](https://felixpy.com/vitrine/scenes/three-impossible-portals)    | A turning brass doorway bridging midnight Tokyo and sunlit autumn Kyoto.      |
-| [**Solitary Angler on Snowy River**](https://felixpy.com/vitrine/scenes/three-snowy-river)      | A panda angler adrift on crystal winter water beside a lantern-lit cottage.   |
+| Preview                                                                                                                                                                                   | Work                                                                                            | Summary                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [<img src="docs/previews/three-leopard-battlefield.webp" width="220" alt="Leopard 2A7V — Urban Combat animated preview" />](https://felixpy.com/vitrine/scenes/three-leopard-battlefield) | [**Leopard 2A7V — Urban Combat**](https://felixpy.com/vitrine/scenes/three-leopard-battlefield) | A nocturnal intersection alive with ricochets, 120mm recoil, and sodium glow. |
+| [<img src="docs/previews/three-impossible-portals.webp" width="220" alt="Impossible Portal Station animated preview" />](https://felixpy.com/vitrine/scenes/three-impossible-portals)     | [**Impossible Portal Station**](https://felixpy.com/vitrine/scenes/three-impossible-portals)    | A turning brass doorway bridging midnight Tokyo and sunlit autumn Kyoto.      |
+| [<img src="docs/previews/three-snowy-river.webp" width="220" alt="Solitary Angler on Snowy River animated preview" />](https://felixpy.com/vitrine/scenes/three-snowy-river)              | [**Solitary Angler on Snowy River**](https://felixpy.com/vitrine/scenes/three-snowy-river)      | A panda angler adrift on crystal winter water beside a lantern-lit cottage.   |
 
 ## Open-source Agent Skills
 

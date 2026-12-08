@@ -11,15 +11,20 @@
 
 实时 3D 世界，在浏览器中鲜活呈现。**Vitrine** 是一个交互式 WebGPU 作品集画廊，收录基于 Three.js WebGPU + TSL 构建的实时 3D 场景、程序化材质着色器、镜面反射与 GPU 粒子计算作品。
 
-![Vitrine 交互式 WebGPU 作品集首页，展示豹 2A7V 巷战、不可能之门与独钓寒江雪三件作品](docs/images/vitrine-overview.png)
+<table>
+  <tr>
+    <td width="76.6%"><img src="docs/images/vitrine-overview.png" alt="Vitrine 桌面端 WebGPU 作品集画廊" /></td>
+    <td width="23.4%"><img src="docs/images/vitrine-mobile.png" alt="Vitrine 移动端 WebGPU 作品集画廊" /></td>
+  </tr>
+</table>
 
 ## 收录作品
 
-| 作品                                                                                                                  | 一句话介绍                                                       |
-| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [**Leopard 2A7V — Urban Combat（战火断街 · 豹 2A7V）**](https://felixpy.com/vitrine/scenes/three-leopard-battlefield) | 夜色断街十字路口，装甲跳弹、120mm 主炮后坐力与钠灯光束交织。     |
-| [**Impossible Portal Station（不可能之门：未知駅）**](https://felixpy.com/vitrine/scenes/three-impossible-portals)    | 雨夜无人站台中央，缓慢旋转的青铜双面门连通雨夜东京与金秋京都。   |
-| [**Solitary Angler on Snowy River（独钓寒江雪）**](https://felixpy.com/vitrine/scenes/three-snowy-river)              | 孤舟垂钓的大熊猫漂泊在澄澈寒江上，岸边是灯火江南木屋与雪松悬崖。 |
+| 预览                                                                                                                                                                     | 作品                                                                                                                  | 一句话介绍                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [<img src="docs/previews/three-leopard-battlefield.webp" width="220" alt="战火断街 · 豹 2A7V 动态预览" />](https://felixpy.com/vitrine/scenes/three-leopard-battlefield) | [**Leopard 2A7V — Urban Combat（战火断街 · 豹 2A7V）**](https://felixpy.com/vitrine/scenes/three-leopard-battlefield) | 夜色断街十字路口，装甲跳弹、120mm 主炮后坐力与钠灯光束交织。     |
+| [<img src="docs/previews/three-impossible-portals.webp" width="220" alt="不可能之门：未知駅 动态预览" />](https://felixpy.com/vitrine/scenes/three-impossible-portals)   | [**Impossible Portal Station（不可能之门：未知駅）**](https://felixpy.com/vitrine/scenes/three-impossible-portals)    | 雨夜无人站台中央，缓慢旋转的青铜双面门连通雨夜东京与金秋京都。   |
+| [<img src="docs/previews/three-snowy-river.webp" width="220" alt="独钓寒江雪 动态预览" />](https://felixpy.com/vitrine/scenes/three-snowy-river)                         | [**Solitary Angler on Snowy River（独钓寒江雪）**](https://felixpy.com/vitrine/scenes/three-snowy-river)              | 孤舟垂钓的大熊猫漂泊在澄澈寒江上，岸边是灯火江南木屋与雪松悬崖。 |
 
 ## 开源 Agent Skills
 
