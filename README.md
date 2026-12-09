@@ -28,6 +28,8 @@
 | [<img src="docs/previews/three-impossible-portals.webp" width="220" alt="Impossible Portal Station animated preview" />](https://felixpy.com/vitrine/scenes/three-impossible-portals)     | [**Impossible Portal Station**](https://felixpy.com/vitrine/scenes/three-impossible-portals)    | A turning brass doorway bridging midnight Tokyo and sunlit autumn Kyoto.      |
 | [<img src="docs/previews/three-snowy-river.webp" width="220" alt="Solitary Angler on Snowy River animated preview" />](https://felixpy.com/vitrine/scenes/three-snowy-river)              | [**Solitary Angler on Snowy River**](https://felixpy.com/vitrine/scenes/three-snowy-river)      | A panda angler adrift on crystal winter water beside a lantern-lit cottage.   |
 
+_More worlds are on the workbench — ★ Star this repo or follow [@gofelixpy](https://x.com/gofelixpy) for upcoming exhibitions._
+
 ## Open-source Agent Skills
 
 The craft behind Vitrine is packaged as **8 standalone, repo-agnostic Agent Skills** under [skills/](skills/README.md) — covering creative direction, LookDev realism, headless Blender 5.x pipelines, Three.js WebGPU + TSL, procedural Web Audio, screenshot-gated visual QA, and locked 60fps virtual cinematography:

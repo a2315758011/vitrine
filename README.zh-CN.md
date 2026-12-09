@@ -28,6 +28,8 @@
 | [<img src="docs/previews/three-impossible-portals.webp" width="220" alt="不可能之门：未知駅 动态预览" />](https://felixpy.com/vitrine/scenes/three-impossible-portals)   | [**Impossible Portal Station（不可能之门：未知駅）**](https://felixpy.com/vitrine/scenes/three-impossible-portals)    | 雨夜无人站台中央，缓慢旋转的青铜双面门连通雨夜东京与金秋京都。   |
 | [<img src="docs/previews/three-snowy-river.webp" width="220" alt="独钓寒江雪 动态预览" />](https://felixpy.com/vitrine/scenes/three-snowy-river)                         | [**Solitary Angler on Snowy River（独钓寒江雪）**](https://felixpy.com/vitrine/scenes/three-snowy-river)              | 孤舟垂钓的大熊猫漂泊在澄澈寒江上，岸边是灯火江南木屋与雪松悬崖。 |
 
+_更多实时 3D 世界正在工作台上打磨 — 点亮 ★ Star 或关注 [@gofelixpy](https://x.com/gofelixpy) 订阅新展品上线。_
+
 ## 开源 Agent Skills
 
 Vitrine 背后的 3D 创作、LookDev 真实感研发、Blender 5.x 自动化建模、Three.js WebGPU + TSL、程序化 Web Audio 声景、截图门禁视觉 QA 与 60fps 虚拟摄影方法论，已沉淀为 **8 个独立的开源 Agent Skills**（位于 [skills/](skills/README.md)）：
