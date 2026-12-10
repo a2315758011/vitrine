@@ -25,6 +25,7 @@ import {
 } from '@engine/three/volumetricWater';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js';
+import { EMBER_COUNT, PERF, SHADOW_MAP_SIZE } from './quality';
 import {
   abs,
   atan,
@@ -97,7 +98,7 @@ export const DEFAULT_LEOPARD_PARAMS: LeopardBattlefieldParams = {
   autoOrbit: false,
 };
 
-export const EMBER_PARTICLE_COUNT = 16_384;
+export { EMBER_COUNT };
 
 export interface CameraShotSpec {
   readonly id: number;
@@ -429,7 +430,7 @@ export async function createLeopardBattlefieldScene(
   const moonLight = new THREE.DirectionalLight('#bedaff', 2.35);
   moonLight.position.set(12.0, 17.0, 9.5);
   moonLight.castShadow = true;
-  moonLight.shadow.mapSize.set(2048, 2048);
+  moonLight.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
   moonLight.shadow.camera.near = 2;
   moonLight.shadow.camera.far = 46;
   const sBound = 9.4;
@@ -2595,8 +2596,8 @@ export async function createLeopardBattlefieldScene(
   // 8. 16,384 BOUNDED WEBGPU COMPUTE FLOATING EMBERS, ASH & SMOKE!
   //    Strictly faded at the 12.6m × 12.2m cutaway perimeter so #000000 void stays spotless!
   // =========================================================================
-  const emberPosBuffer = instancedArray(EMBER_PARTICLE_COUNT, 'vec4'); // xyz = pos, w = phase/kind (0..0.55 drum/ruin ember, 0.55..1 drifting ash)
-  const emberSeedBuffer = instancedArray(EMBER_PARTICLE_COUNT, 'vec3'); // x = phase, y = speed, z = size
+  const emberPosBuffer = instancedArray(EMBER_COUNT, 'vec4'); // xyz = pos, w = phase/kind (0..0.55 drum/ruin ember, 0.55..1 drifting ash)
+  const emberSeedBuffer = instancedArray(EMBER_COUNT, 'vec3'); // x = phase, y = speed, z = size
 
   const computeEmbersInit = Fn(() => {
     const pos = emberPosBuffer.element(instanceIndex);
@@ -2627,7 +2628,7 @@ export async function createLeopardBattlefieldScene(
     seed.assign(
       vec3(h1.mul(6.28318), float(0.45).add(h2.mul(0.95)), float(0.48).add(h3.mul(0.88))),
     );
-  })().compute(EMBER_PARTICLE_COUNT);
+  })().compute(EMBER_COUNT);
 
   const computeEmbersUpdate = Fn(() => {
     const pos = emberPosBuffer.element(instanceIndex);
@@ -2679,7 +2680,7 @@ export async function createLeopardBattlefieldScene(
     const outY = wrapped.select(ry, ny);
     const outZ = wrapped.select(rz, nz);
     pos.assign(vec4(outX, outY, outZ, kind));
-  })().compute(EMBER_PARTICLE_COUNT);
+  })().compute(EMBER_COUNT);
 
   const emberMat = disposables.track(
     new THREE.SpriteNodeMaterial({
@@ -2731,7 +2732,7 @@ export async function createLeopardBattlefieldScene(
       .mul(isEmber.select(float(0.88), float(0.24)));
   }
   const emberSprites = new THREE.Sprite(emberMat);
-  emberSprites.count = EMBER_PARTICLE_COUNT;
+  emberSprites.count = EMBER_COUNT;
   emberSprites.frustumCulled = false;
   emberSprites.renderOrder = 16;
   scene.add(emberSprites);
@@ -2746,8 +2747,8 @@ export async function createLeopardBattlefieldScene(
   const renderPipeline = new THREE.RenderPipeline(renderer);
   const scenePass = pass(scene, camera);
   const scenePassColor = scenePass.getTextureNode('output');
-  const bloomPass = bloom(scenePassColor, params.bloomStrength, 0.45, 1.15);
-  renderPipeline.outputNode = scenePassColor.add(bloomPass);
+  const bloomPass = PERF ? null : bloom(scenePassColor, params.bloomStrength, 0.45, 1.15);
+  renderPipeline.outputNode = bloomPass ? scenePassColor.add(bloomPass) : scenePassColor;
 
   // =========================================================================
   // 10. AUTONOMOUS TANK AI, BALLISTIC RICOCHET ENGINE & INTERACTIVE CONTROLS!
@@ -3459,7 +3460,7 @@ export async function createLeopardBattlefieldScene(
   disposables.listen(window, 'keydown', onKeyDown);
 
   setTelemetryExtra({
-    entities: EMBER_PARTICLE_COUNT + SPARK_POOL,
+    entities: EMBER_COUNT + SPARK_POOL,
     entityLabel: 'embers + sparks',
   });
 
@@ -3569,7 +3570,7 @@ export async function createLeopardBattlefieldScene(
     uFireStrength.value = params.fireIntensity;
     moonLight.intensity = 2.35 * params.moonlight;
     heroTankSpot.intensity = 6.5 * Math.max(0.65, params.moonlight);
-    bloomPass.strength.value = params.bloomStrength;
+    if (bloomPass) bloomPass.strength.value = params.bloomStrength;
 
     // Remove previous frame's additive camera concussion offset before OrbitControls updates
     camera.position.sub(camShakePrevOffset);

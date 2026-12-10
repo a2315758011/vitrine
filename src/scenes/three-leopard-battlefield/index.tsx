@@ -1,4 +1,5 @@
 import { useSceneInspector } from '@engine/core/inspector';
+import { PERF } from './quality';
 import { useSceneRuntime } from '@engine/core/scene-context';
 import { type ThreeWebGPUContext, ThreeWebGPUViewport } from '@engine/three/ThreeWebGPUViewport';
 import { Button } from '@ui-sdk/react/button';
@@ -232,5 +233,5 @@ export default function ThreeLeopardBattlefieldPage() {
     [params, viewportControls],
   );
 
-  return <ThreeWebGPUViewport setup={setup} cameraFov={26} />;
+  return <ThreeWebGPUViewport setup={setup} cameraFov={26} maxDpr={PERF ? 1 : 2} antialias={!PERF} />;
 }

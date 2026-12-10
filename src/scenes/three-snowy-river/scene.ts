@@ -1,4 +1,5 @@
 import type { ParamRecord, Vec2Value } from '@engine/core/inspector';
+import { SHADOW_MAP_SIZE, SNOW_COUNT } from './quality';
 import { SoundscapeController } from '@engine/core/soundscape';
 import type { ViewportControlStore } from '@engine/core/viewport-controls';
 import {
@@ -111,7 +112,7 @@ export interface SnowyRiverParams extends ParamRecord {
   autoDrift: boolean;
 }
 
-export const SNOW_PARTICLE_COUNT = 8_192;
+export { SNOW_COUNT };
 
 export const DEFAULT_SNOWY_RIVER_PARAMS: SnowyRiverParams = {
   mood: 'moonlit-night',
@@ -528,7 +529,7 @@ export async function createSnowyRiverScene(
   const keyLight = new THREE.DirectionalLight(activePalette.keyColor, activePalette.keyIntensity);
   keyLight.position.set(-7.5, 12.6, 7.2);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1536, 1536);
+  keyLight.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
   keyLight.shadow.camera.near = 2.0;
   keyLight.shadow.camera.far = 34.0;
   keyLight.shadow.camera.left = -8.6;
@@ -3526,8 +3527,8 @@ export async function createSnowyRiverScene(
   // =========================================================================
   // 8. 65,536 WebGPU Compute Snowflakes Confined Cleanly to the Expanded Square Vignette Air Volume!
   // =========================================================================
-  const snowPosBuffer = instancedArray(SNOW_PARTICLE_COUNT, 'vec3');
-  const snowSeedBuffer = instancedArray(SNOW_PARTICLE_COUNT, 'vec3');
+  const snowPosBuffer = instancedArray(SNOW_COUNT, 'vec3');
+  const snowSeedBuffer = instancedArray(SNOW_COUNT, 'vec3');
 
   const computeSnowInit = Fn(() => {
     const pos = snowPosBuffer.element(instanceIndex);
@@ -3545,7 +3546,7 @@ export async function createSnowyRiverScene(
     seed.assign(
       vec3(h4.mul(6.28318), float(0.52).add(h1.mul(0.82)), float(0.42).add(h2.mul(0.95))),
     );
-  })().compute(SNOW_PARTICLE_COUNT);
+  })().compute(SNOW_COUNT);
 
   const computeSnowUpdate = Fn(() => {
     const pos = snowPosBuffer.element(instanceIndex);
@@ -3571,7 +3572,7 @@ export async function createSnowyRiverScene(
       .sub(6.1)
       .add(float(SLAB_CENTER_Z));
     pos.assign(vec3(wrappedX, wrappedY, wrappedZ));
-  })().compute(SNOW_PARTICLE_COUNT);
+  })().compute(SNOW_COUNT);
 
   const snowMat = disposables.track(
     new THREE.SpriteNodeMaterial({
@@ -3637,7 +3638,7 @@ export async function createSnowyRiverScene(
   }
 
   const snowSprites = new THREE.Sprite(snowMat);
-  snowSprites.count = SNOW_PARTICLE_COUNT;
+  snowSprites.count = SNOW_COUNT;
   snowSprites.frustumCulled = false;
   snowSprites.renderOrder = 12;
   snowLayerGroup.add(snowSprites);
@@ -3937,7 +3938,7 @@ export async function createSnowyRiverScene(
   let lastObservedAutoDrift: boolean = params.autoDrift;
 
   setTelemetryExtra({
-    entities: SNOW_PARTICLE_COUNT,
+    entities: SNOW_COUNT,
     entityLabel: `snow · ${MOOD_PALETTES[targetMood].label}`,
   });
 
@@ -4764,7 +4765,7 @@ export async function createSnowyRiverScene(
       }
 
       setTelemetryExtra({
-        entities: SNOW_PARTICLE_COUNT,
+        entities: SNOW_COUNT,
         entityLabel: `${paused ? 'frozen' : 'snow'} · ${MOOD_PALETTES[targetMood].label}`,
       });
     },

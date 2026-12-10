@@ -11,6 +11,7 @@ import {
   type SnowyRiverParams,
   type SnowyRiverSceneHandle,
 } from './scene';
+import { LITE } from './quality';
 
 function CameraShotsSection({ onSelectShot }: { onSelectShot: (shotId: number) => void }) {
   return (
@@ -180,5 +181,5 @@ export default function ThreeSnowyRiverPage() {
     [params, viewportControls],
   );
 
-  return <ThreeWebGPUViewport setup={setup} cameraFov={26} />;
+  return <ThreeWebGPUViewport setup={setup} cameraFov={26} maxDpr={LITE ? 1 : 2} antialias={!LITE} />;
 }

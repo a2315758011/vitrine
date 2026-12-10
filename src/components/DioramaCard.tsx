@@ -240,7 +240,7 @@ export function DioramaCard({ entry, index, selectedTags, onToggleTag }: Diorama
       className="vitrine-reveal vitrine-card group relative flex flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
     >
       <Link
-        to={route}
+        to={`${route}${typeof window !== 'undefined' && window.location.search ? window.location.search : ''}`}
         onFocus={handleFocus}
         onBlur={handleBlur}
         className="flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-brand)]"
@@ -386,7 +386,7 @@ export function DioramaCard({ entry, index, selectedTags, onToggleTag }: Diorama
         )}
 
         <Link
-          to={route}
+          to={`${route}${typeof window !== 'undefined' && window.location.search ? window.location.search : ''}`}
           className="inline-flex shrink-0 items-center gap-1 text-[12.5px] font-medium text-[var(--ink-primary)] transition-opacity hover:opacity-80"
         >
           <span>Explore</span>

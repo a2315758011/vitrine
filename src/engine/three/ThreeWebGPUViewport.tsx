@@ -103,8 +103,11 @@ export function ThreeWebGPUViewport({
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
+    // Auto-degrade watchdog: sustained sub-~24fps rendering steps the pixel
+    // ratio down (floor 0.6) so heavy scenes stay responsive instead of freezing.
+    let autoDprScale = 1;
     const getDpr = (w = currentWidth, h = currentHeight) =>
-      viewportControls.resolveDpr(maxDpr, w, h);
+      Math.max(0.5, viewportControls.resolveDpr(maxDpr, w, h) * autoDprScale);
 
     let currentWidth = width;
     let currentHeight = height;
@@ -240,6 +243,9 @@ export function ThreeWebGPUViewport({
         let lastTime = performance.now();
         let elapsed = 0;
         let manualLoop = false;
+        let slowFrames = 0;
+        let watchdogCooldown = 0;
+        let warmupFrames = 300;
 
         const renderStep = (dt: number, rawDeltaMs: number) => {
           elapsed += dt;
@@ -274,6 +280,20 @@ export function ThreeWebGPUViewport({
           const vp = viewportControls.state;
           const dt = vp.paused ? 0 : Math.min(rawDeltaMs / 1000, 0.1) * vp.timeScale;
           renderStep(dt, rawDeltaMs);
+
+          if (warmupFrames > 0) {
+            warmupFrames--;
+          } else {
+            if (rawDeltaMs > 42) slowFrames++;
+            else slowFrames = Math.max(0, slowFrames - 1);
+            if (watchdogCooldown > 0) watchdogCooldown--;
+            if (slowFrames >= 90 && autoDprScale > 0.6) {
+              autoDprScale = Math.max(0.6, autoDprScale * 0.8);
+              slowFrames = 0;
+              watchdogCooldown = 240;
+              applyResize(true);
+            }
+          }
         };
 
         disposables.add(

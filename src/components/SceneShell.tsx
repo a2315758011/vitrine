@@ -307,7 +307,7 @@ export function SceneShell({ scene }: SceneShellProps) {
                 currentMeta={meta}
                 accentColor={accentColor}
                 isCompact={isCompact}
-                onSelectScene={(id) => void navigate(`/scenes/${id}`)}
+                onSelectScene={(id) => void navigate(`/scenes/${id}${typeof window !== 'undefined' && window.location.search ? window.location.search : ''}`)}
                 onGoHome={() => void navigate('/')}
               />
             </div>
